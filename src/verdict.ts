@@ -1,5 +1,5 @@
 // Shared response helpers: verdict envelopes and small HTTP wrappers. Pure —
-// safe to import under vitest without an Extism runtime.
+// safe to import under vitest without a plugin host.
 
 /// A `Verdict::Skip`.
 export function skip(): string {

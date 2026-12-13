@@ -1,0 +1,33 @@
+{
+  "id": "chicken-coop",
+  "name": "Chicken Coop",
+  "version": "1.0.0",
+  "description": "A 3D chicken run visualizing every live session as a bird: hens for cards, a rooster for chats, a barred hen for repeating tasks, a bantam for temp sessions, and chicks that follow their parent bird for subagents — pecking on tool activity, nesting during testing, raising an alert badge when a worker asks a question.",
+  "concurrency": 1,
+  "capabilities": [
+    "cards",
+    "projects",
+    "sessions-read",
+    "questions",
+    "user-authority"
+  ],
+  "hooks": ["http.request.before", "http.request.authed"],
+  "routes": {
+    "public": [{ "method": "GET", "path": "/plugin-api/v1/chicken-coop" }],
+    "authed": [
+      { "method": "GET", "path": "/api/plugin-ui/chicken-coop/state" },
+      { "method": "POST", "path": "/api/plugin-ui/chicken-coop/answer" }
+    ]
+  },
+  "ui": {
+    "items": [
+      {
+        "kind": "sidebar",
+        "id": "chicken-coop",
+        "label": "Chicken Coop",
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 7h.01\"/><path d=\"M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20\"/><path d=\"m20 7 2 .5-2 .5\"/><path d=\"M10 18v3\"/><path d=\"M14 17.75V21\"/><path d=\"M7 18a6 6 0 0 0 3.84-10.61\"/></svg>",
+        "path": "/plugin-api/v1/chicken-coop"
+      }
+    ]
+  }
+}

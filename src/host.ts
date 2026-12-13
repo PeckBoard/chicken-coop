@@ -1,22 +1,11 @@
-// FFI layer: the Peckboard core host functions this plugin calls, and the
-// host_call marshaling helper. All host calls are kept LAZY (inside functions)
-// so the pure modules that import these helpers load under vitest without an
-// Extism runtime.
+// The Peckboard host functions this plugin calls, through the component SDK
+// (capabilities `cards`, `projects`, `sessions-read`, `questions`).
+// `hostCall` throws `HostError` on a denial (`denied: …`), a failed operation
+// or an `{"error": …}` reply. Calls stay inside functions so the pure modules
+// that import these helpers load under vitest (tests install fakes with
+// `setHostFunctionsForTesting`).
 
-type HostFn = (offset: bigint) => bigint;
-
-/// Call a host function and parse its JSON response, surfacing an
-/// `{"error": ...}` envelope (or a trap) as a thrown Error.
-export function hostCall(name: string, input: unknown): any {
-  const f = (Host.getFunctions() as Record<string, HostFn>)[name];
-  const mem = Memory.fromString(JSON.stringify(input));
-  const out = f(mem.offset);
-  const parsed = JSON.parse(Memory.find(out).readString());
-  if (parsed && parsed.error !== undefined && parsed.error !== null) {
-    throw new Error(String(parsed.error));
-  }
-  return parsed;
-}
+import { hostCall } from "peckboard-plugin-sdk";
 
 /// A card row as serialized by `peckboard_list_cards` (the DB model; the
 /// fields this plugin reads).

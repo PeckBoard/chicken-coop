@@ -1,6 +1,6 @@
 // Roster + activity derivation — the data the 3D page animates from. Pure
-// (host functions are injected as a port) so vitest covers it without an
-// Extism runtime.
+// (host functions are injected as a port) so vitest covers it without a
+// plugin host.
 //
 // Model: one BIRD per live session, plus the classic one-hen-per-active-card:
 //   card worker session        → hen    (phases from the card's workflow step)

@@ -1,14 +1,15 @@
 {
   "compilerOptions": {
-    "lib": ["es2020"],
-    "types": ["@extism/js-pdk"],
-    "target": "es2020",
-    "module": "es2020",
+    "lib": ["es2022"],
+    "types": [],
+    "target": "es2022",
+    "module": "es2022",
     "moduleResolution": "bundler",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
   },
   "include": ["src/**/*", "test/**/*"]
 }

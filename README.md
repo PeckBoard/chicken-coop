@@ -97,16 +97,20 @@ Because activity comes from the event log (not `mcp.tool.call.*` hooks), it
 works identically for real providers and the deterministic `mock:*` providers
 used by Playwright e2e.
 
-Requires a PeckBoard with the `peckboard_session_events` host function; the
-question alert/answer flow additionally needs `peckboard_session_questions` /
-`peckboard_answer_question` (`worker_questions` grant), and the full
-every-session roster needs `peckboard_list_sessions_brief` (core ≥ 0.0.132).
+Requires Peckboard 0.2.0 or newer (component plugin runtime). Capabilities
+(`manifest.json`): `cards`, `projects`, `sessions-read` (roster and activity),
+`questions` (the question alert and the answer modal), `user-authority`
+(serve the authed endpoints). An operator may grant less: without
+`questions` the roster still builds, only answering fails. The page loads
+nothing from outside Peckboard (three.js is bundled; no `ui.connect`, no
+popups).
 
 ## Development
 
 ```sh
-./build.sh              # npm install (first run) + two-stage bundle + extism-js
-npm test                # vitest for the state derivation
+npm ci                  # also bundles the page (prepare)
+npm test                # vitest: state derivation, pens, visibility, dispatch over fake host functions
+npm run build           # page bundle + peck-plugin-build -> dist/chicken-coop.wasm (needs `peck-plugin`)
 ```
 
 The standalone demo (`npm run demo`, open `.demo/coop-demo.html`) shows every
@@ -124,37 +128,18 @@ that camera mode, and `?err=1` throws a probe error — uncaught errors
 render into a visible `#coop-errors` box (`data-count` attribute) since the
 harness can't read the console.
 
-`npm run bundle` compiles the page (page/main.js + three.js) to a minified
-IIFE embedded as a JSON-escaped string in `src/generated/pageBundle.ts`, then
-the plugin itself is bundled CJS/es2020 and compiled by `extism-js` to
-`dist/plugin.wasm`.
+`scripts/bundle-page.mjs` compiles the page (page/main.js + three.js) to a
+minified IIFE embedded as a JSON-escaped string in
+`src/generated/pageBundle.ts` (git-ignored; runs on `prepare`, `pretest` and
+`build`); `peck-plugin-build` then turns `src/index.ts` into the component.
 
-Install locally by copying `dist/plugin.wasm` to `<data-dir>/plugins/chicken-coop.wasm`,
-restarting PeckBoard, and approving the plugin in Settings → Plugins.
+`.github/workflows/release.yml` builds the component with the SDK's reusable
+workflow; a tag `v<manifest version>` publishes `chicken-coop.wasm`. Install
+it from Settings → Plugins and grant it there.
 
 ## e2e
 
-`peckboard/web/e2e/tests/chicken-coop.spec.ts` stages the wasm into the test
-data dir (see `playwright.config.ts`), approves it, and drives a card through
+`peckboard/web/e2e/tests/chicken-coop.spec.ts` drives a card through
 backlog → in_progress → review → done with mock workers, asserting the hen's
 phases, activity counter, and despawn via the page's DOM mirror
 (`[data-testid=coop-chicken]`).
-
-## Registry Entry Template
-
-```json
-{
-  "id": "chicken-coop",
-  "name": "Chicken Coop",
-  "description": "3D chicken run visualizing every live session as a bird — hens, roosters, barred hens, bantams, and chicks that follow their parents.",
-  "author": "PeckBoard",
-  "homepage": "https://github.com/PeckBoard/chicken-coop",
-  "version": "0.4.2",
-  "tags": ["visualization", "fun", "workers"],
-  "category": "visualization",
-  "hooks": ["http.request.before", "http.request.authed"],
-  "url": "https://github.com/PeckBoard/chicken-coop/releases/download/v0.4.2/chicken-coop.wasm",
-  "sha256": "5d3f0fd042cd3b95b59b0fb88fc967653a1dbf1647384416bccb2493784a583e",
-  "min_peckboard": "0.0.132"
-}
-```
